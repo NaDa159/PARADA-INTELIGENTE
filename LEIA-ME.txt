@@ -1,0 +1,9 @@
+PARADA INTELIGENTE - ERECHIM
+
+1) Copie .env.example para .env e cole sua chave em OPENAI_API_KEY
+   (no Windows o arquivo .env pode ficar oculto; crie-o pelo Bloco de Notas).
+2) No terminal, dentro desta pasta:  node server.js      (Node 18+)
+3) Abra http://localhost:3000
+
+Sem chave ou sem internet, o assistente usa o modo basico automaticamente.
+Em Ajuda > Status Tecnico o item "IA" mostra se o GPT esta ligado.

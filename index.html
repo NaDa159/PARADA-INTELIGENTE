@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0044ee">
+<title>Parada Inteligente — Erechim</title>
+
+<link rel="manifest" href="manifest.json">
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+
+<body>
+<a href="#map" class="skip-link">Pular para o mapa</a>
+
+<div class="container-principal">
+
+    <!-- CABEÇALHO SUPERIOR -->
+    <header class="cabecalho">
+        <div class="identidade">
+            <div class="identidade-logo" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/></svg>
+            </div>
+            <div class="identidade-texto">
+                <h1>Parada Inteligente</h1>
+                <p>Erechim · Terminal Central</p>
+            </div>
+        </div>
+
+        <div class="informacoes-topo">
+            <div class="informacao-clima" id="btn-clima-topo" title="Condições climáticas">
+                <span id="icone-clima" class="clima-emoji">⛅</span>
+                <div class="clima-dados">
+                    <strong id="temperatura-atual">--°</strong>
+                    <span id="detalhe-clima">Carregando</span>
+                    <small id="weather-details" hidden></small>
+                </div>
+            </div>
+
+            <div class="informacao-relogio">
+                <strong id="hora-atual">00:00</strong>
+                <span id="data-atual" hidden>Carregando...</span>
+            </div>
+
+            <button class="btn-icone-topo" id="btn-fullscreen" aria-label="Tela cheia" title="Tela Cheia (Modo Totem)">⛶</button>
+        </div>
+    </header>
+
+    <!-- PAINEL SUPERIOR UNIFICADO: PRÓXIMOS ÔNIBUS + AVISOS -->
+    <section class="secao-proximos" aria-label="Próximos ônibus e avisos">
+        <div class="secao-proximos-topo">
+            <h2 class="titulo-secao">Próximos ônibus</h2>
+            <span class="subtitulo-embarque">Previsão em tempo real</span>
+        </div>
+
+        <div class="grade-proximos" id="cards-proximos-topo">
+            <button class="item-proximo" data-linha="linha-06">
+                <span class="badge-linha linha-06">06</span>
+                <div class="item-proximo-info">
+                    <strong>Setor Leste</strong>
+                    <span>a cada 30 min</span>
+                </div>
+                <div class="item-proximo-tempo iminente">
+                    <strong>5</strong><span>min</span>
+                </div>
+            </button>
+
+            <button class="item-proximo" data-linha="linha-07">
+                <span class="badge-linha linha-07">07</span>
+                <div class="item-proximo-info">
+                    <strong>Setor Oeste</strong>
+                    <span>a cada 30 min</span>
+                </div>
+                <div class="item-proximo-tempo iminente">
+                    <strong>5</strong><span>min</span>
+                </div>
+            </button>
+
+            <button class="item-proximo" data-linha="linha-01">
+                <span class="badge-linha linha-01">01</span>
+                <div class="item-proximo-info">
+                    <strong>Centro · URI I</strong>
+                    <span>a cada 20 min</span>
+                </div>
+                <div class="item-proximo-tempo">
+                    <strong>12</strong><span>min</span>
+                </div>
+            </button>
+
+            <button class="item-proximo" data-linha="linha-03">
+                <span class="badge-linha linha-03">03</span>
+                <div class="item-proximo-info">
+                    <strong>Três Vendas · Fátima</strong>
+                    <span>a cada 25 min</span>
+                </div>
+                <div class="item-proximo-tempo">
+                    <strong>16</strong><span>min</span>
+                </div>
+            </button>
+
+            <button class="item-proximo" data-linha="linha-02">
+                <span class="badge-linha linha-02">02</span>
+                <div class="item-proximo-info">
+                    <strong>Boa Vista · Koller</strong>
+                    <span>a cada 30 min</span>
+                </div>
+                <div class="item-proximo-tempo">
+                    <strong>22</strong><span>min</span>
+                </div>
+            </button>
+
+            <button class="item-proximo" data-linha="linha-05">
+                <span class="badge-linha linha-05">05</span>
+                <div class="item-proximo-info">
+                    <strong>URI Câmpus II</strong>
+                    <span>a cada 40 min</span>
+                </div>
+                <div class="item-proximo-tempo">
+                    <strong>28</strong><span>min</span>
+                </div>
+            </button>
+        </div>
+
+        <!-- CARTÃO ESTRUTURADO DE AVISOS -->
+        <button class="card-aviso-destaque" data-painel="ajuda">
+            <div class="aviso-etiqueta">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+                <span>AVISOS</span>
+            </div>
+            <div class="aviso-conteudo">
+                <strong>Operação normal</strong>
+                <span>Nenhum desvio ou alteração de itinerário no momento.</span>
+            </div>
+            <span class="aviso-acao-tag">Ver ›</span>
+        </button>
+    </section>
+
+    <!-- ÁREA CENTRAL COM MAPA -->
+    <main class="conteudo-principal">
+        <div class="area-mapa">
+            <div id="map" aria-label="Mapa interativo de Erechim"></div>
+
+            <!-- CONTROLES OCULTOS PARA COMPATIBILIDADE COM SCRIPT -->
+            <div hidden>
+                <button id="view2d"></button>
+                <button id="view3d"></button>
+            </div>
+
+            <!-- CONTROLES DE ZOOM HORIZONTAIS NO CANTO SUPERIOR DIREITO -->
+            <div class="controles-mapa-topo">
+                <button class="controle-mapa" id="btn-zoom-in" aria-label="Aumentar zoom">+</button>
+                <button class="controle-mapa" id="btn-zoom-out" aria-label="Diminuir zoom">−</button>
+            </div>
+
+            <!-- INDICADOR INFERIOR ESQUERDO -->
+            <div class="badge-local-atual">
+                <span class="ponto-status"></span>
+                Você está aqui · Terminal Central
+            </div>
+
+            <!-- BOTÃO INFERIOR DIREITO ONDE ESTOU -->
+            <button class="btn-onde-estou" id="locate">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                <span>Onde estou</span>
+            </button>
+
+            <div class="map-note">
+                © OpenStreetMap · OpenFreeMap
+            </div>
+        </div>
+
+        <!-- PAINEL: ASSISTENTE IA -->
+        <section class="painel-funcionalidade" id="painel-assistente">
+            <div class="painel-cabecalho">
+                <div class="painel-titulo-grupo">
+                    <span class="painel-badge-icone">🎙️</span>
+                    <div>
+                        <h2>Assistente Inteligente</h2>
+                        <small>Pergunte por voz ou toque nas opções abaixo</small>
+                    </div>
+                </div>
+                <button class="fechar-painel" aria-label="Fechar painel">✕</button>
+            </div>
+
+            <div class="painel-conteudo assistente-conteudo">
+                <div class="chat-log" id="chat-log" aria-live="polite"></div>
+
+                <div class="sugestoes-wrapper">
+                    <p class="rotulo-secao">Toque para perguntar rápido:</p>
+                    <div class="sugestoes-ia">
+                        <button class="chip-sugestao" data-sugestao="Quais ônibus chegam agora?">⏱️ Próximos ônibus</button>
+                        <button class="chip-sugestao" data-sugestao="Como chegar à URI Câmpus I?">🎓 Ir para URI Câmpus I</button>
+                        <button class="chip-sugestao" data-sugestao="Como chegar à URI Câmpus II?">🎓 Ir para URI Câmpus II</button>
+                        <button class="chip-sugestao" data-sugestao="Quais linhas existem na cidade?">🚌 Todas as linhas</button>
+                        <button class="chip-sugestao" data-sugestao="Como funciona a integração?">🔄 Integração</button>
+                        <button class="chip-sugestao" data-sugestao="Vai chover hoje?">🌦️ Previsão do tempo</button>
+                    </div>
+                </div>
+
+                <div id="status-voz" class="status-voz" hidden>
+                    <span class="onda-voz"></span>
+                    <span>Ouvindo você... Pode falar agora!</span>
+                </div>
+
+                <div class="chat-controles-bar">
+                    <div class="chat-form">
+                        <input class="campo-texto" id="chat-input" placeholder="Ex.: Como vou para o Três Vendas?" autocomplete="off">
+                        <button class="btn-icon-form" id="btn-abrir-teclado" aria-label="Abrir teclado na tela" title="Teclado">⌨️</button>
+                        <button class="btn-icon-form btn-mic-form" id="chat-mic" aria-label="Falar pergunta" title="Falar">🎙️</button>
+                        <button class="btn-enviar-form" id="chat-enviar">Enviar</button>
+                    </div>
+                    <div class="chat-opcoes">
+                        <button class="btn-secundario-sm" id="chat-voz-resposta" aria-pressed="true">🔊 Resposta falada: ON</button>
+                        <button class="btn-secundario-sm" id="chat-limpar">🗑️ Limpar chat</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAINEL: CHEGADAS -->
+        <section class="painel-funcionalidade" id="painel-chegadas">
+            <div class="painel-cabecalho">
+                <div class="painel-titulo-grupo">
+                    <span class="painel-badge-icone">⏱️</span>
+                    <div>
+                        <h2>Próximas Chegadas</h2>
+                        <small>Previsão no Terminal Urbano Central</small>
+                    </div>
+                </div>
+                <button class="fechar-painel" aria-label="Fechar painel">✕</button>
+            </div>
+
+            <div class="painel-conteudo">
+                <div id="chegadas-simuladas"></div>
+                <p class="aviso-demo">Tempos e lotação estimados para demonstração do sistema.</p>
+            </div>
+        </section>
+
+        <!-- PAINEL: LINHAS -->
+        <section class="painel-funcionalidade" id="painel-linhas">
+            <div class="painel-cabecalho">
+                <div class="painel-titulo-grupo">
+                    <span class="painel-badge-icone">🚌</span>
+                    <div>
+                        <h2>Linhas e Itinerários</h2>
+                        <small>Toque em uma linha para destacar no mapa</small>
+                    </div>
+                </div>
+                <button class="fechar-painel" aria-label="Fechar painel">✕</button>
+            </div>
+
+            <div class="painel-conteudo">
+                <div class="input-row">
+                    <input class="campo-texto" id="busca-linha" placeholder="Buscar bairro ou linha (ex.: Fátima, URI)...">
+                    <button class="btn-icon-form" id="btn-teclado-busca" aria-label="Teclado na tela">⌨️</button>
+                </div>
+
+                <div id="rotas-lista"></div>
+
+                <div class="controles-onibus">
+                    <button class="botao botao-destaque" id="btn-iniciar-onibus">▶ Simular</button>
+                    <button class="botao" id="btn-pausar-onibus">⏸ Pausar</button>
+                    <button class="botao" id="btn-reiniciar-onibus">↻ Reiniciar</button>
+                </div>
+
+                <p id="status-rota" class="rota-status">Selecione uma linha acima.</p>
+            </div>
+        </section>
+
+        <!-- PAINEL: HORÁRIOS -->
+        <section class="painel-funcionalidade" id="painel-horarios">
+            <div class="painel-cabecalho">
+                <div class="painel-titulo-grupo">
+                    <span class="painel-badge-icone">🕒</span>
+                    <div>
+                        <h2>Quadro de Horários</h2>
+                        <small>Saídas de referência — Terminal Urbano</small>
+                    </div>
+                </div>
+                <button class="fechar-painel" aria-label="Fechar painel">✕</button>
+            </div>
+
+            <div class="painel-conteudo">
+                <div class="tabela-responsiva">
+                    <table class="tabela-horarios">
+                        <thead>
+                            <tr>
+                                <th>Operação</th>
+                                <th>Linha / Destino</th>
+                                <th>Intervalo</th>
+                            </tr>
+                        </thead>
+                        <tbody id="horarios-urbanos"></tbody>
+                    </table>
+                </div>
+
+                <div class="cartao-informativo">
+                    <strong>Finais de Semana e Feriados</strong>
+                    <span><b>Sábados:</b> 06:30 às 22:30 (intervalos de 40 a 60 min)</span>
+                    <span><b>Domingos:</b> 07:30 às 21:00 (linhas circulares)</span>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- PAINEL: PLANEJADOR -->
+        <section class="painel-funcionalidade" id="painel-planejador">
+            <div class="painel-cabecalho">
+                <div class="painel-titulo-grupo">
+                    <span class="painel-badge-icone">📍</span>
+                    <div>
+                        <h2>Como Chegar (Rotas)</h2>
+                        <small>Descubra qual ônibus pegar</small>
+                    </div>
+                </div>
+                <button class="fechar-painel" aria-label="Fechar painel">✕</button>
+            </div>
+
+            <div class="painel-conteudo">
+                <label for="origin">Onde você está?</label>
+                <select id="origin" class="campo-select"></select>
+
+                <button class="botao botao-bloco" id="swapRoute">⇅ Inverter origem e destino</button>
+
+                <label for="destination">Para onde você vai?</label>
+                <select id="destination" class="campo-select"></select>
+
+                <label for="departureTime">Horário desejado</label>
+                <input type="time" id="departureTime" class="campo-texto">
+
+                <button class="botao botao-bloco botao-destaque" id="drawRoute">Traçar melhor trajeto</button>
+                <button class="botao botao-bloco" id="clearRoute">Limpar mapa</button>
+
+                <div id="routeInfo" class="resultado-rota" hidden>
+                    <span class="resultado-titulo">Melhor opção encontrada</span>
+                    <strong id="routeLineBadge"></strong>
+                    <div id="routeSteps" class="etapas-onibus"></div>
+                    <p id="routeDistance"></p>
+                    <p id="routeDuration"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAINEL: ACESSIBILIDADE -->
+        <section class="painel-funcionalidade" id="painel-acessibilidade">
+            <div class="painel-cabecalho">
+                <div class="painel-titulo-grupo">
+                    <span class="painel-badge-icone">♿</span>
+                    <div>
+                        <h2>Acessibilidade</h2>
+                        <small>Adapte a tela e o áudio para seu conforto</small>
+                    </div>
+                </div>
+                <button class="fechar-painel" aria-label="Fechar painel">✕</button>
+            </div>
+
+            <div class="painel-conteudo">
+                <h3 class="subtitulo-painel">Tamanho das letras</h3>
+                <div class="grade-botoes-acessibilidade">
+                    <button class="btn-toggle-acessivel active" id="btn-fonte-normal">Aa Normal</button>
+                    <button class="btn-toggle-acessivel" id="btn-fonte-maior">Aa+ Ampliado</button>
+                </div>
+
+                <h3 class="subtitulo-painel">Contraste da tela</h3>
+                <div class="grade-botoes-acessibilidade">
+                    <button class="btn-toggle-acessivel active" id="btn-contraste-padrao">☀️ Claro</button>
+                    <button class="btn-toggle-acessivel" id="btn-contraste-alto">🌗 Alto Contraste</button>
+                </div>
+
+                <h3 class="subtitulo-painel">Guia por Voz</h3>
+                <button class="btn-toggle-acessivel" style="width:100%; margin-bottom:10px;" id="btn-leitor-interativo" aria-pressed="false">🗣️ Narrar botões ao tocar: DESLIGADO</button>
+                <button class="btn-acao-acessivel" id="btn-leitura-voz">🔊 Ouvir resumo desta parada</button>
+                <button class="btn-acao-acessivel perigo" id="btn-parar-voz">🔇 Silenciar áudio</button>
+
+                <h3 class="subtitulo-painel">Teclado na Tela</h3>
+                <button class="btn-acao-acessivel" id="btn-toggle-teclado-acess">⌨️ Abrir / Fechar Teclado Virtual</button>
+            </div>
+        </section>
+
+        <!-- PAINEL: AJUDA & INFO -->
+        <section class="painel-funcionalidade" id="painel-ajuda">
+            <div class="painel-cabecalho">
+                <div class="painel-titulo-grupo">
+                    <span class="painel-badge-icone">❓</span>
+                    <div>
+                        <h2>Ajuda, SOS &amp; Status</h2>
+                        <small>Emergência, contatos e diagnóstico do totem</small>
+                    </div>
+                </div>
+                <button class="fechar-painel" aria-label="Fechar painel">✕</button>
+            </div>
+
+            <div class="painel-conteudo">
+                <h3 class="subtitulo-painel">Telefones de Emergência</h3>
+                <div class="grade-emergencia">
+                    <div class="contato-card contato-emergencia">
+                        <span class="contato-numero">192</span>
+                        <div><strong>SAMU</strong><small>Urgência médica</small></div>
+                    </div>
+                    <div class="contato-card contato-emergencia">
+                        <span class="contato-numero">190</span>
+                        <div><strong>Polícia</strong><small>Segurança</small></div>
+                    </div>
+                    <div class="contato-card contato-emergencia">
+                        <span class="contato-numero">193</span>
+                        <div><strong>Bombeiros</strong><small>Resgate</small></div>
+                    </div>
+                    <div class="contato-card contato-emergencia">
+                        <span class="contato-numero">199</span>
+                        <div><strong>Defesa Civil</strong><small>Ocorrências</small></div>
+                    </div>
+                </div>
+
+                <h3 class="subtitulo-painel">Status Técnico do Totem</h3>
+                <div class="telemetria-grid">
+                    <div class="telemetria-item"><span>Mapa</span><span class="status-tag" id="status-mapa">Carregando</span></div>
+                    <div class="telemetria-item"><span>Clima</span><span class="status-tag" id="status-clima">Aguardando</span></div>
+                    <div class="telemetria-item"><span>Voz</span><span class="status-tag" id="status-voz-totem">Verificando</span></div>
+                    <div class="telemetria-item"><span>Offline</span><span class="status-tag" id="status-pwa">Verificando</span></div>
+                </div>
+                <small class="texto-mutado" id="status-internet" style="display:block; margin-top:8px;">Verificando rede...</small>
+            </div>
+        </section>
+
+        <!-- PAINEL: ATENDIMENTO HUMANO -->
+        <section class="painel-funcionalidade" id="painel-atendimento">
+            <div class="painel-cabecalho">
+                <div class="painel-titulo-grupo">
+                    <span class="painel-badge-icone">🎧</span>
+                    <div>
+                        <h2>Conversar com uma Pessoa</h2>
+                        <small>Central de atendimento ao passageiro</small>
+                    </div>
+                </div>
+                <button class="fechar-painel" aria-label="Fechar painel">✕</button>
+            </div>
+
+            <div class="painel-conteudo">
+                <div class="atendimento-status-card" id="atendimento-status-card">
+                    <div class="atendimento-status-topo">
+                        <span class="atendimento-indicador" id="atendimento-indicador"></span>
+                        <strong id="atendimento-status-titulo">Horário de atendimento: 20h às 06h</strong>
+                    </div>
+                    <p id="atendimento-status-desc">O atendimento humano por videochamada ou áudio funciona no período noturno (a partir das 20h), quando há menor movimento no terminal.</p>
+                </div>
+
+                <div class="atendimento-acoes-box">
+                    <button class="botao botao-bloco botao-destaque" id="btn-iniciar-chamada" type="button">📞 Solicitar chamada com atendente</button>
+                    <button class="botao botao-bloco" id="btn-ir-assistente-atend" type="button" data-painel="assistente">🎙️ Tirar dúvida agora com o Assistente</button>
+                </div>
+
+                <div id="atendimento-chamada-ativa" class="atendimento-chamada-box" hidden>
+                    <div class="onda-voz"></div>
+                    <div>
+                        <strong>Chamando a central de atendimento…</strong>
+                        <small>Aguarde na frente da tela. Um atendente falará com você em instantes.</small>
+                    </div>
+                    <button class="btn-secundario-sm perigo" id="btn-cancelar-chamada" type="button">Cancelar</button>
+                </div>
+
+                <h3 class="subtitulo-painel">Como funciona</h3>
+                <div class="cartao-informativo">
+                    <span>• <b>Durante o dia:</b> utilize o botão azul <b>Perguntar</b> ou <b>Como chegar</b> para respostas imediatas.</span>
+                    <span>• <b>A partir das 20h:</b> um atendente remoto auxilia diretamente pela tela da parada.</span>
+                    <span>• <b>Emergências médicas ou segurança:</b> acesse <b>Ajuda</b> no menu inferior (SAMU 192 / Polícia 190).</span>
+                </div>
+            </div>
+        </section>
+
+
+    </main>
+
+    <!-- BANNERS DUPLOS DE DESTAQUE: PERGUNTAR + CONVERSAR COM UMA PESSOA -->
+    <div class="banners-acao-wrapper">
+        <button class="banner-acao banner-perguntar" id="btn-voz-direta" data-painel="assistente">
+            <span class="banner-icone-box" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+            </span>
+            <div class="banner-texto">
+                <strong>Perguntar</strong>
+                <small>Toque e fale com o assistente</small>
+            </div>
+        </button>
+
+        <button class="banner-acao banner-atendimento" id="btn-atendimento-humano" data-painel="atendimento">
+            <span class="banner-icone-box" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            </span>
+            <div class="banner-texto">
+                <strong>Conversar com uma pessoa</strong>
+                <small>Volta às 20h · antes disso, use Perguntar</small>
+            </div>
+        </button>
+    </div>
+
+    <!-- DOCK DE NAVEGAÇÃO INFERIOR -->
+    <nav class="dock-navegacao" aria-label="Menu principal">
+        <button class="dock-btn" data-painel="linhas">
+            <span class="dock-icone">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/></svg>
+            </span>
+            <span class="dock-label">Linhas</span>
+        </button>
+
+        <button class="dock-btn" data-painel="planejador">
+            <span class="dock-icone">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+            </span>
+            <span class="dock-label">Como chegar</span>
+        </button>
+
+        <button class="dock-btn" data-painel="horarios">
+            <span class="dock-icone">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </span>
+            <span class="dock-label">Horários</span>
+        </button>
+
+        <button class="dock-btn" data-painel="ajuda">
+            <span class="dock-icone">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+            </span>
+            <span class="dock-label">Ajuda</span>
+        </button>
+    </nav>
+
+</div>
+
+<!-- MODAL QR CODE -->
+<div class="modal-overlay" id="modal-qrcode" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="qr-titulo">
+        <div class="modal-cabecalho">
+            <h3 id="qr-titulo">Levar no Celular</h3>
+            <button class="fechar-painel" id="fechar-qrcode" aria-label="Fechar QR Code">✕</button>
+        </div>
+        <div class="modal-corpo">
+            <p id="qr-descricao">Aponte a câmera do seu celular para salvar:</p>
+            <div class="qr-container" id="qr-imagem-container"></div>
+            <div class="qr-resumo-texto" id="qr-texto-copia"></div>
+        </div>
+    </div>
+</div>
+
+<!-- TECLADO VIRTUAL -->
+<div class="teclado-virtual" id="teclado-virtual" hidden>
+    <div class="teclado-topo">
+        <span id="teclado-campo-alvo">Teclado na Tela</span>
+        <button class="btn-secundario-sm" id="fechar-teclado">Fechar ✕</button>
+    </div>
+    <div class="teclado-linhas" id="teclado-teclas"></div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
