@@ -37,7 +37,7 @@ const PORT = process.env.PORT || 3000;
 
 const KEY = process.env.GEMINI_API_KEY || "";
 
-const MODELO = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+const MODELO = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 
 const BASE = "https://generativelanguage.googleapis.com/v1beta/models";
 
